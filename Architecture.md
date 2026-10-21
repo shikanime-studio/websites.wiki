@@ -1,9 +1,9 @@
 <!-- owner: Automata | zone: technical | purpose: Monorepo layout, apps and their Cloudflare Workers, shared packages, and infrastructure. -->
 # Architecture
 
-`websites` is a pnpm workspace monorepo (`pnpm-workspace.yaml`) of TypeScript
+`websites` is a pnpm workspace monorepo rooted at `pnpm-workspace.yaml`, holding TypeScript
 web properties, each deployed as a Cloudflare Worker via Wrangler. Node ≥ 22,
-pnpm ≥ 10 (`packageManager` pins the exact version).
+pnpm ≥ 10, and `packageManager` pins the exact version.
 
 ```
 websites/
@@ -13,43 +13,43 @@ websites/
 └── flake.nix    # Nix dev shell, treefmt, CI checks
 ```
 
-## Apps (`apps/*`)
+## `apps/*` Apps
 
 Workspace members per `pnpm-workspace.yaml`: `hikari`, `fade`, `docs`,
-`links`, `reiya`, `www`. (`accounts` and `cfproxy` contain only build
-artifacts/node_modules — no wrangler config, not deployed from here.)
+`links`, `reiya`, `www`. The `accounts` and `cfproxy` folders contain only build
+artifacts/node_modules, carry no wrangler config, and are not deployed from here.
 
-| App | Route(s) | Worker entry | Site |
+| App | Routes | Worker entry | Site |
 | --- | --- | --- | --- |
-| `www` | `shikanime.studio`, `www.` | `@astrojs/cloudflare/entrypoints/server` | Public studio site (Astro SSR, smart placement) |
-| `links` | `links.shikanime.studio` | `@astrojs/cloudflare/entrypoints/server` | Link hub (Astro SSR) |
-| `fade` | `fade.shikanime.studio` | `@tanstack/react-start/server-entry` | WebGPU image viewer (TanStack Start) |
-| `reiya` | `reiya.shikanime.studio` | `@tanstack/react-start/server-entry` | Merch/community site (TanStack Start) |
-| `hikari` | `hikari.shikanime.studio` | `@tanstack/react-start/server-entry` | Cosplay commission planner (TanStack Start) |
-| `docs` | `docs.shikanime.studio` | static assets (`./build`, no `main`) | Docusaurus, SPA fallback — [canonical user docs](https://docs.shikanime.studio) |
+| `www` | `shikanime.studio`, `www.` | `@astrojs/cloudflare/entrypoints/server` | Public studio site with Astro SSR and smart placement |
+| `links` | `links.shikanime.studio` | `@astrojs/cloudflare/entrypoints/server` | Link hub with Astro SSR |
+| `fade` | `fade.shikanime.studio` | `@tanstack/react-start/server-entry` | WebGPU image viewer built on TanStack Start |
+| `reiya` | `reiya.shikanime.studio` | `@tanstack/react-start/server-entry` | Merch/community site built on TanStack Start |
+| `hikari` | `hikari.shikanime.studio` | `@tanstack/react-start/server-entry` | Cosplay commission planner built on TanStack Start |
+| `docs` | `docs.shikanime.studio` | static assets at `./build` with no `main` | Docusaurus with SPA fallback — [canonical user docs](https://docs.shikanime.studio) |
 
 All apps set `compatibility_flags: ["nodejs_compat"]` and share
 `compatibility_date: 2026-09-07`. Astro apps add `smart` placement and an
-`ASSETS` binding; `docs` serves prebuilt static assets with
-`not_found_handling: single-page-application` (see
-[Operations](Operations#verify-deploys-by-content) for why that matters).
+`ASSETS` binding. `docs` serves prebuilt static assets with
+`not_found_handling: single-page-application`. See
+[Operations](Operations#verify-deploys-by-content) for why that matters.
 
-Dependency versions are centralized in pnpm catalogs
-(`catalog:` protocol) grouped by concern: `build`, `runtime`, `lint`,
-`test`, `format`, `infra` (wrangler), `script`, `types`.
+Dependency versions are centralized in pnpm catalogs through the
+`catalog:` protocol, grouped by concern: `build`, `runtime`, `lint`,
+`test`, `format`, `infra` with wrangler, `script`, `types`.
 
-## Packages (`packages/*`)
+## `packages/*` Packages
 
 - `darkroom` — image processing library.
 - `fs` — filesystem helpers.
 
-## Infrastructure (`infra/`)
+## `infra/` Infrastructure
 
-OpenTofu configuration for the Cloudflare zone: DNS records (`dns.tf`),
-Pages projects (`pages.tf`), D1 (`d1.tf`). Runtime Worker routing is owned
-by each app's `wrangler.jsonc` (`custom_domain` routes), not Terraform.
+OpenTofu configuration for the Cloudflare zone covers DNS records in `dns.tf`,
+Pages projects in `pages.tf`, and D1 in `d1.tf`. Runtime Worker routing is owned
+by each app's `wrangler.jsonc` through `custom_domain` routes, not by Terraform.
 
 ## Formatting
 
-`nix fmt` (treefmt) formats the tree; Markdown is wrapped at 80 columns —
+`nix fmt` under treefmt formats the tree. Markdown is wrapped at 80 columns,
 including mermaid code blocks. CI runs `nix flake check` across a matrix.
