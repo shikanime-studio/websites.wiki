@@ -5,5 +5,4 @@
 - [Architecture](Architecture)
 - [Operations](Operations)
 - [Process](Process)
-- [Cron automation](Cron-automation)
 - [Docs site](https://docs.shikanime.studio)
