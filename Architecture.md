@@ -8,16 +8,16 @@ pnpm ≥ 10, and `packageManager` pins the exact version.
 ```
 websites/
 ├── apps/        # one deployable app per folder, each with wrangler.jsonc
-├── packages/    # shared libraries (darkroom, fs)
+├── packages/    # shared libraries (design, flags)
 ├── infra/       # OpenTofu for Cloudflare DNS/Pages/D1
 └── flake.nix    # Nix dev shell, treefmt, CI checks
 ```
 
 ## `apps/*` Apps
 
-Workspace members per `pnpm-workspace.yaml`: `hikari`, `fade`, `docs`,
-`links`, `reiya`, `www`. The `accounts` and `cfproxy` folders contain only build
-artifacts/node_modules, carry no wrangler config, and are not deployed from here.
+Workspace members per `pnpm-workspace.yaml`: `accounts`, `docs`, `fade`,
+`hikari`, `links`, `reiya`, `www`. Every app carries a `wrangler.jsonc` and
+deploys from this repo.
 
 | App | Routes | Worker entry | Site |
 | --- | --- | --- | --- |
@@ -26,10 +26,11 @@ artifacts/node_modules, carry no wrangler config, and are not deployed from here
 | `fade` | `fade.shikanime.studio` | `@tanstack/react-start/server-entry` | WebGPU image viewer built on TanStack Start |
 | `reiya` | `reiya.shikanime.studio` | `@tanstack/react-start/server-entry` | Merch/community site built on TanStack Start |
 | `hikari` | `hikari.shikanime.studio` | `@tanstack/react-start/server-entry` | Cosplay commission planner built on TanStack Start |
+| `accounts` | `accounts.shikanime.studio` | `@tanstack/react-start/server-entry` | Accounts Center — the studio sign-in the product apps route through — built on TanStack Start, with a D1 binding (`DB`, database `accounts`) and smart placement |
 | `docs` | `docs.shikanime.studio` | static assets at `./build` with no `main` | Docusaurus with SPA fallback — [canonical user docs](https://docs.shikanime.studio) |
 
-All apps set `compatibility_flags: ["nodejs_compat"]` and share
-`compatibility_date: 2026-09-07`. Astro apps add `smart` placement and an
+All apps set `compatibility_flags: ["nodejs_compat"]`. Six share
+`compatibility_date: 2026-09-07`; `accounts` pins `2025-12-25`. Astro apps add `smart` placement and an
 `ASSETS` binding. `docs` serves prebuilt static assets with
 `not_found_handling: single-page-application`. See
 [Operations](Operations#verify-deploys-by-content) for why that matters.
@@ -40,8 +41,11 @@ Dependency versions are centralized in pnpm catalogs through the
 
 ## `packages/*` Packages
 
-- `darkroom` — image processing library.
-- `fs` — filesystem helpers.
+- `design` — shared design layer (tokens, header, footer, page shell) for
+  the product apps `accounts`, `hikari`, `reiya` and `fade`; `links` and `www`
+  are deliberately out of scope.
+- `flags` — OpenFeature feature flags on Cloudflare Flagship, consumed as
+  TypeScript source with no build step.
 
 ## `infra/` Infrastructure
 
