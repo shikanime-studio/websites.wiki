@@ -7,10 +7,10 @@ pnpm ≥ 10, and `packageManager` pins the exact version.
 
 ```
 websites/
-├── apps/        # one deployable app per folder, each with wrangler.jsonc
-├── packages/    # shared libraries (design, flags)
-├── infra/       # OpenTofu for Cloudflare DNS/Pages/D1
-└── flake.nix    # Nix dev shell, treefmt, CI checks
+├── apps/           # one deployable app per folder, each with wrangler.jsonc
+├── packages/       # shared libraries (design, flags)
+├── alchemy.run.ts  # alchemy.run stack: Cloudflare D1 databases
+└── flake.nix       # Nix dev shell, treefmt, CI checks
 ```
 
 ## `apps/*` Apps
@@ -47,11 +47,15 @@ Dependency versions are centralized in pnpm catalogs through the
 - `flags` — OpenFeature feature flags on Cloudflare Flagship, consumed as
   TypeScript source with no build step.
 
-## `infra/` Infrastructure
+## Infrastructure
 
-OpenTofu configuration for the Cloudflare zone covers DNS records in `dns.tf`,
-Pages projects in `pages.tf`, and D1 in `d1.tf`. Runtime Worker routing is owned
-by each app's `wrangler.jsonc` through `custom_domain` routes, not by Terraform.
+`alchemy.run.ts` is the alchemy.run stack (`@alchemy.run/cloudflare`), the
+replacement for the old `infra/` OpenTofu tree. It declares one
+`Alchemy.Stack("websites")` holding the three Cloudflare D1 databases the apps
+bind — `accounts`, `hikari`, and `reiya`, each with `primaryLocationHint:
+"weur"` — and returns their database ids. Runtime Worker routing is owned by
+each app's `wrangler.jsonc` through `custom_domain` routes, which also create
+and manage the DNS records; app deploys stay in wrangler too.
 
 ## Formatting
 
