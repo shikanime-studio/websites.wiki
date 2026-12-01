@@ -1,4 +1,4 @@
-<!-- owner: Automata | zone: technical | purpose: Commit style, PR stacking workflow, and main-branch protection rules for the websites repo. -->
+<!-- owner: Automata | zone: technical | purpose: Commit style, PR review doctrine, and main-branch protection rules for the websites repo. -->
 # Process
 
 The tree carries a real, documented process in AGENTS.md, so this page exists.
@@ -11,22 +11,12 @@ The tree carries a real, documented process in AGENTS.md, so this page exists.
 - Never delete `pnpm-lock.yaml` — if the lockfile must drift, use
   `--no-frozen-lockfile`.
 
-## Stacks
+## Pull requests
 
-One logical change per PR. Split large work into a stack of PRs with
-[`gh-stack`](https://github.com/github/gh-stack):
-
-```sh
-gh extension install github/gh-stack   # once
-gh stack init && gh stack add          # per branch; commit on active branch
-gh stack submit --open --auto    # create/update PRs; resubmit after changes
-gh stack rebase                        # cascading rebase onto trunk
-gh stack merge <PR_NUMBER> --yes --squash
-```
-
-- Pull an existing stack down with `gh stack checkout <PR_NUMBER>`.
-- Never `gh pr merge` a stacked PR — only `gh stack merge` lands stacks.
-- Never force-push stack branches; `gh stack` owns branch pointers.
+One logical change per PR. Bot-authored PRs are led by the reviewer, not
+the author: the bot never acts on review comments, so the reviewer
+applies the verdict at review time — merge clean PRs, fix or close
+broken ones — instead of commenting and waiting.
 
 ## Protected Main Branch
 

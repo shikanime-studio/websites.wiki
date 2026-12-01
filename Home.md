@@ -14,4 +14,4 @@ canonical. This wiki covers technical internals only.
 - [Home](Home) — this index.
 - [Architecture](Architecture) — monorepo layout, apps and their Workers.
 - [Operations](Operations) — build and deploy runbook, CI gates, verification.
-- [Process](Process) — commit style, stack workflow, protected `main`.
+- [Process](Process) — commit style, review doctrine, protected `main`.
