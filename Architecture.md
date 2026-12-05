@@ -5,6 +5,10 @@
 web properties, each deployed as a Cloudflare Worker via Wrangler. Node ≥ 22,
 pnpm ≥ 10, and `packageManager` pins the exact version.
 
+The root [README](https://github.com/shikanime-studio/websites/blob/main/README.md)
+is the map of apps and packages with their live URLs; each app and package
+carries its own README below it.
+
 ```
 websites/
 ├── apps/           # one deployable app per folder, each with wrangler.jsonc
